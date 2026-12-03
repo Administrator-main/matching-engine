@@ -1,24 +1,22 @@
 
 from order import Order
-from matching_engine import match_orders
+from order_book import OrderBook
 
 
-buy_order = Order(
-    order_id=1,
-    side="BUY",
-    price=10000,
-    quantity=50
-)
+book = OrderBook()
 
-sell_order = Order(
-    order_id=2,
-    side="SELL",
-    price=9900,
-    quantity=30
-)
+book.add_order(Order(1, "BUY", 9800, 300))
+book.add_order(Order(2, "BUY", 10000, 200))
+book.add_order(Order(3, "BUY", 9900, 120))
 
-matched = match_orders(buy_order, sell_order)
+book.add_order(Order(4, "SELL", 10300, 150))
+book.add_order(Order(5, "SELL", 10100, 100))
+book.add_order(Order(6, "SELL", 10200, 80))
 
-print(f"Matched quantity: {matched}")
-print(f"Remaining buy quantity: {buy_order.quantity}")
-print(f"Remaining sell quantity: {sell_order.quantity}")
+book.display()
+
+print("\nBest Bid:")
+print(book.get_best_bid())
+
+print("\nBest Ask:")
+print(book.get_best_ask())
