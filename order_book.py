@@ -1,4 +1,6 @@
 
+from bisect import bisect_right
+
 from order import Order
 
 
@@ -13,12 +15,20 @@ class OrderBook:
             raise ValueError("Invalid price or quantity")
 
         if order.side == "BUY":
-            self.bids.append(order)
-            self.bids.sort(key=lambda o: o.price, reverse=True)
+            index = bisect_right(
+                self.bids,
+                -order.price,
+                key=lambda o: -o.price
+            )
+            self.bids.insert(index, order)
 
         elif order.side == "SELL":
-            self.asks.append(order)
-            self.asks.sort(key=lambda o: o.price)
+            index = bisect_right(
+                self.asks,
+                order.price,
+                key=lambda o: o.price
+            )
+            self.asks.insert(index, order)
 
         else:
             raise ValueError("Invalid order side")
