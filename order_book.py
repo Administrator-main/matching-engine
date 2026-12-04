@@ -29,6 +29,15 @@ class OrderBook:
     def get_best_ask(self) -> Order | None:
         return self.asks[0] if self.asks else None
 
+    def cancel_order(self, order_id: int) -> bool:
+        for orders in (self.bids, self.asks):
+            for index, order in enumerate(orders):
+                if order.order_id == order_id:
+                    orders.pop(index)
+                    return True
+
+        return False
+
     def display(self) -> None:
         print("\n=== ORDER BOOK ===")
 

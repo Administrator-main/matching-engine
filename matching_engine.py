@@ -76,6 +76,9 @@ class MatchingEngine:
         if order.quantity > 0:
             self.book.add_order(order)
 
+    def cancel_order(self, order_id: int) -> bool:
+        return self.book.cancel_order(order_id)
+
     def display_trades(self) -> None:
         print("\n=== TRADE HISTORY ===")
 
