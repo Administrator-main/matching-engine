@@ -65,3 +65,4 @@ if __name__ == "__main__":
     benchmark(1000)
     benchmark(10000)
     benchmark(100000)
+    benchmark(1000000)

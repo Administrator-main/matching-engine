@@ -69,9 +69,9 @@ class MatchingEngine:
 
             if opposite.quantity == 0:
                 if order.side == "BUY":
-                    self.book.asks.pop(0)
+                    self.book.remove_best_ask()
                 else:
-                    self.book.bids.pop(0)
+                    self.book.remove_best_bid()
 
         if order.quantity > 0:
             self.book.add_order(order)
