@@ -15,6 +15,7 @@ add_compile_options(
 
 add_library(matchcore_engine
     src/order_book.cpp
+    src/matching_engine.cpp
 )
 
 target_include_directories(
@@ -43,4 +44,12 @@ add_executable(order_book_demo
 
 target_link_libraries(
     order_book_demo PRIVATE matchcore_engine
+)
+
+add_executable(matching_demo
+    src/matching_demo.cpp
+)
+
+target_link_libraries(
+    matching_demo PRIVATE matchcore_engine
 )
