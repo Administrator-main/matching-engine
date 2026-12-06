@@ -1,6 +1,6 @@
 
 import heapq
-from itertools import count
+from collections import OrderedDict
 
 from order import Order
 
@@ -8,10 +8,16 @@ from order import Order
 class OrderBook:
 
     def __init__(self):
-        self._bids = []
-        self._asks = []
+        self._bid_prices = []
+        self._ask_prices = []
+
+        self._bid_levels = {}
+        self._ask_levels = {}
+
         self._active_orders: dict[int, Order] = {}
-        self._sequence = count()
+
+        self._best_bid: Order | None = None
+        self._best_ask: Order | None = None
 
     def add_order(self, order: Order) -> None:
         if order.price <= 0 or order.quantity <= 0:
@@ -23,77 +29,142 @@ class OrderBook:
         if order.order_id in self._active_orders:
             raise ValueError("Duplicate order ID")
 
-        sequence = next(self._sequence)
-
         if order.side == "BUY":
-            heapq.heappush(
-                self._bids,
-                (-order.price, sequence, order)
-            )
-        else:
-            heapq.heappush(
-                self._asks,
-                (order.price, sequence, order)
-            )
+            levels = self._bid_levels
+            prices = self._bid_prices
+            key = -order.price
 
+            if (
+                self._best_bid is not None
+                and order.price > self._best_bid.price
+            ):
+                self._best_bid = None
+
+        else:
+            levels = self._ask_levels
+            prices = self._ask_prices
+            key = order.price
+
+            if (
+                self._best_ask is not None
+                and order.price < self._best_ask.price
+            ):
+                self._best_ask = None
+
+        if key not in levels:
+            levels[key] = OrderedDict()
+            heapq.heappush(prices, key)
+
+        levels[key][order.order_id] = order
         self._active_orders[order.order_id] = order
 
-    def _clean_heap(self, heap):
-        while heap:
-            order = heap[0][2]
+    def _clean_prices(self, prices, levels):
+        while prices:
+            key = prices[0]
 
-            if self._active_orders.get(
-                order.order_id
-            ) is order:
+            if levels[key]:
                 break
 
-            heapq.heappop(heap)
+            heapq.heappop(prices)
+            del levels[key]
+
+    def _get_best(self, prices, levels):
+        self._clean_prices(prices, levels)
+
+        if not prices:
+            return None
+
+        return next(iter(levels[prices[0]].values()))
 
     def get_best_bid(self) -> Order | None:
-        self._clean_heap(self._bids)
-        return self._bids[0][2] if self._bids else None
+        if self._best_bid is None:
+            self._best_bid = self._get_best(
+                self._bid_prices,
+                self._bid_levels
+            )
+
+        return self._best_bid
 
     def get_best_ask(self) -> Order | None:
-        self._clean_heap(self._asks)
-        return self._asks[0][2] if self._asks else None
+        if self._best_ask is None:
+            self._best_ask = self._get_best(
+                self._ask_prices,
+                self._ask_levels
+            )
+
+        return self._best_ask
+
+    def _remove_best(self, prices, levels):
+        self._clean_prices(prices, levels)
+
+        if not prices:
+            return
+
+        key = prices[0]
+        level = levels[key]
+
+        order_id, _ = level.popitem(last=False)
+
+        del self._active_orders[order_id]
+
+        if not level:
+            heapq.heappop(prices)
+            del levels[key]
 
     def remove_best_bid(self):
-        self._clean_heap(self._bids)
-
-        if self._bids:
-            _, _, order = heapq.heappop(self._bids)
-            self._active_orders.pop(order.order_id)
+        self._remove_best(
+            self._bid_prices,
+            self._bid_levels
+        )
+        self._best_bid = None
 
     def remove_best_ask(self):
-        self._clean_heap(self._asks)
-
-        if self._asks:
-            _, _, order = heapq.heappop(self._asks)
-            self._active_orders.pop(order.order_id)
+        self._remove_best(
+            self._ask_prices,
+            self._ask_levels
+        )
+        self._best_ask = None
 
     def cancel_order(self, order_id: int) -> bool:
-        return self._active_orders.pop(
+        order = self._active_orders.pop(
             order_id, None
-        ) is not None
+        )
+
+        if order is None:
+            return False
+
+        if order.side == "BUY":
+            levels = self._bid_levels
+            key = -order.price
+
+            if self._best_bid is order:
+                self._best_bid = None
+
+        else:
+            levels = self._ask_levels
+            key = order.price
+
+            if self._best_ask is order:
+                self._best_ask = None
+
+        del levels[key][order_id]
+
+        return True
 
     @property
     def bids(self):
         return [
             order
-            for _, _, order in sorted(self._bids)
-            if self._active_orders.get(
-                order.order_id
-            ) is order
+            for key in sorted(self._bid_levels)
+            for order in self._bid_levels[key].values()
         ]
 
     @property
     def asks(self):
         return [
             order
-            for _, _, order in sorted(self._asks)
-            if self._active_orders.get(
-                order.order_id
-            ) is order
+            for key in sorted(self._ask_levels)
+            for order in self._ask_levels[key].values()
         ]
 
     def display(self) -> None:
