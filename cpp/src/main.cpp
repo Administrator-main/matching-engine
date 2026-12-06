@@ -6,10 +6,10 @@
 
 int main() {
     Order order{
-        1,
-        Side::Buy,
-        10000,
-        50
+        .order_id = 1,
+        .price = 10000,
+        .quantity = 50,
+        .side = Side::Buy
     };
 
     std::cout << "=== MATCHCORE C++ ===\n";

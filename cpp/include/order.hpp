@@ -10,7 +10,7 @@ enum class Side : std::uint8_t {
 
 struct Order {
     std::uint64_t order_id;
-    Side side;
     std::int64_t price;
     std::int32_t quantity;
+    Side side;
 };
