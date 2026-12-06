@@ -54,6 +54,11 @@ private:
     void release_node(Index index);
 
 public:
+
+    void reserve_nodes(std::size_t capacity) {
+        nodes_.reserve(capacity);
+    }
+
     OrderBook() = default;
 
     OrderBook(const OrderBook&) = delete;

@@ -60,7 +60,7 @@ int main(int argc, char* argv[]) {
     const std::string mode =
         argc > 1 ? argv[1] : "baseline";
 
-    if (mode != "baseline" && mode != "reserve" && mode != "active") {
+    if (mode != "baseline" && mode != "nodes" && mode != "reserve" && mode != "active") {
         std::cerr << "Invalid benchmark mode\n";
         return 1;
     }
@@ -81,6 +81,11 @@ int main(int argc, char* argv[]) {
     latencies.reserve(orders.size());
 
     const auto start_total = Clock::now();
+
+    if (mode == "nodes") {
+        engine.reserve_nodes(250000);
+    }
+
 
     if (mode == "active") {
         engine.reserve_active_orders(250000);
@@ -161,6 +166,16 @@ int main(int argc, char* argv[]) {
 
     std::cout << "p99 latency: "
               << percentile(0.99) << " us\n";
+
+    
+    std::cout << "p99.9 latency: "
+              << percentile(0.999) << " us\n";
+
+    std::cout << "p99.99 latency: "
+              << percentile(0.9999) << " us\n";
+
+    std::cout << "Max latency: "
+              << latencies.back() << " us\n";
 
     std::ofstream trades_file(
         "datasets/cpp_trades.csv",

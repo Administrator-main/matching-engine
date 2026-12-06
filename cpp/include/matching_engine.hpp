@@ -18,6 +18,11 @@ private:
     std::unordered_set<std::uint64_t> order_ids_;
 
 public:
+
+    void reserve_nodes(std::size_t capacity) {
+        book_.reserve_nodes(capacity);
+    }
+
     void reserve_active_orders(std::size_t capacity) {
         book_.reserve_active_orders(capacity);
     }
