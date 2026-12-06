@@ -12,3 +12,6 @@ cpp/build/
 
 # Sanitizer build output
 cpp/build-sanitize/
+
+# Generated benchmark datasets
+/datasets/

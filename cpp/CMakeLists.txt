@@ -68,3 +68,10 @@ add_test(
     NAME matching_engine_tests
     COMMAND test_matching_engine
 )
+add_executable(benchmark_cpp
+    src/benchmark.cpp
+)
+
+target_link_libraries(
+    benchmark_cpp PRIVATE matchcore_engine
+)
