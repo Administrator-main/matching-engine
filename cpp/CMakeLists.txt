@@ -82,3 +82,15 @@ add_executable(profile_cpp
 target_link_libraries(
     profile_cpp PRIVATE matchcore_engine
 )
+add_executable(test_index_storage
+    tests/test_index_storage.cpp
+)
+
+target_link_libraries(
+    test_index_storage PRIVATE matchcore_engine
+)
+
+add_test(
+    NAME index_storage_tests
+    COMMAND test_index_storage
+)

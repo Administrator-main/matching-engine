@@ -1,54 +1,67 @@
 
 #pragma once
-#include <cstddef>
 
+#include <cstdint>
+#include <cstddef>
 #include <map>
-#include <list>
+#include <vector>
 #include <unordered_map>
 #include <functional>
-#include <vector>
+#include <limits>
 
 #include "order.hpp"
 
 class OrderBook {
 private:
-    using OrderQueue = std::list<Order>;
+    using Index = std::uint32_t;
 
-    using BidLevels = std::map<
-        std::int64_t,
-        OrderQueue,
-        std::greater<std::int64_t>
-    >;
+    static constexpr Index NIL =
+        std::numeric_limits<Index>::max();
 
-    using AskLevels = std::map<
-        std::int64_t,
-        OrderQueue
-    >;
-
-    struct OrderLocation {
-        Side side;
-        std::int64_t price;
-        OrderQueue::iterator iterator;
+    struct Node {
+        Order order;
+        Index prev = NIL;
+        Index next = NIL;
     };
 
-    BidLevels bids_;
-    AskLevels asks_;
+    struct PriceLevel {
+        Index head = NIL;
+        Index tail = NIL;
+    };
+
+    std::vector<Node> nodes_;
+
+    Index free_head_ = NIL;
+
+    std::map<
+        std::int64_t,
+        PriceLevel,
+        std::greater<std::int64_t>
+    > bids_;
+
+    std::map<
+        std::int64_t,
+        PriceLevel
+    > asks_;
 
     std::unordered_map<
         std::uint64_t,
-        OrderLocation
+        Index
     > active_orders_;
 
+    Index allocate_node(const Order& order);
+
+    void release_node(Index index);
+
 public:
-    void reserve_active_orders(std::size_t capacity) {
-        active_orders_.reserve(capacity);
-    }
-
-
     OrderBook() = default;
 
     OrderBook(const OrderBook&) = delete;
     OrderBook& operator=(const OrderBook&) = delete;
+
+    void reserve_active_orders(std::size_t capacity) {
+        active_orders_.reserve(capacity);
+    }
 
     void add_order(const Order& order);
 

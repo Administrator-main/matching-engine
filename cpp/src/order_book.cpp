@@ -2,7 +2,38 @@
 #include "order_book.hpp"
 
 #include <stdexcept>
-#include <iterator>
+
+OrderBook::Index OrderBook::allocate_node(
+    const Order& order
+) {
+    if (free_head_ != NIL) {
+        const Index index = free_head_;
+
+        free_head_ = nodes_[index].next;
+
+        nodes_[index] = Node{order, NIL, NIL};
+
+        return index;
+    }
+
+    if (nodes_.size() >= NIL) {
+        throw std::length_error("Node capacity exceeded");
+    }
+
+    const Index index =
+        static_cast<Index>(nodes_.size());
+
+    nodes_.push_back(Node{order, NIL, NIL});
+
+    return index;
+}
+
+void OrderBook::release_node(Index index) {
+    nodes_[index].prev = NIL;
+    nodes_[index].next = free_head_;
+
+    free_head_ = index;
+}
 
 void OrderBook::add_order(const Order& order) {
     if (order.price <= 0 || order.quantity <= 0) {
@@ -22,21 +53,25 @@ void OrderBook::add_order(const Order& order) {
         );
     }
 
-    auto& queue = order.side == Side::Buy
+    const Index index = allocate_node(order);
+
+    auto& level = order.side == Side::Buy
         ? bids_[order.price]
         : asks_[order.price];
 
-    queue.push_back(order);
+    nodes_[index].prev = level.tail;
 
-    auto iterator = std::prev(queue.end());
+    if (level.tail != NIL) {
+        nodes_[level.tail].next = index;
+    } else {
+        level.head = index;
+    }
+
+    level.tail = index;
 
     active_orders_.emplace(
         order.order_id,
-        OrderLocation{
-            order.side,
-            order.price,
-            iterator
-        }
+        index
     );
 }
 
@@ -45,7 +80,9 @@ Order* OrderBook::get_best_bid() {
         return nullptr;
     }
 
-    return &bids_.begin()->second.front();
+    return &nodes_[
+        bids_.begin()->second.head
+    ].order;
 }
 
 Order* OrderBook::get_best_ask() {
@@ -53,7 +90,9 @@ Order* OrderBook::get_best_ask() {
         return nullptr;
     }
 
-    return &asks_.begin()->second.front();
+    return &nodes_[
+        asks_.begin()->second.head
+    ].order;
 }
 
 void OrderBook::remove_best_bid() {
@@ -77,27 +116,45 @@ bool OrderBook::cancel_order(
         return false;
     }
 
-    const auto location = found->second;
+    const Index index = found->second;
+    const Node& node = nodes_[index];
 
-    if (location.side == Side::Buy) {
-        auto level = bids_.find(location.price);
+    const Index prev = node.prev;
+    const Index next = node.next;
 
-        level->second.erase(location.iterator);
+    const Side side = node.order.side;
+    const auto price = node.order.price;
 
-        if (level->second.empty()) {
-            bids_.erase(level);
+    auto unlink = [&](auto& levels) {
+        auto it = levels.find(price);
+        auto& level = it->second;
+
+        if (prev != NIL) {
+            nodes_[prev].next = next;
+        } else {
+            level.head = next;
         }
+
+        if (next != NIL) {
+            nodes_[next].prev = prev;
+        } else {
+            level.tail = prev;
+        }
+
+        if (level.head == NIL) {
+            levels.erase(it);
+        }
+    };
+
+    if (side == Side::Buy) {
+        unlink(bids_);
     } else {
-        auto level = asks_.find(location.price);
-
-        level->second.erase(location.iterator);
-
-        if (level->second.empty()) {
-            asks_.erase(level);
-        }
+        unlink(asks_);
     }
 
     active_orders_.erase(found);
+
+    release_node(index);
 
     return true;
 }
@@ -105,9 +162,15 @@ bool OrderBook::cancel_order(
 std::vector<Order> OrderBook::bids() const {
     std::vector<Order> result;
 
-    for (const auto& [price, queue] : bids_) {
-        for (const auto& order : queue) {
-            result.push_back(order);
+    for (const auto& [price, level] : bids_) {
+        Index index = level.head;
+
+        while (index != NIL) {
+            result.push_back(
+                nodes_[index].order
+            );
+
+            index = nodes_[index].next;
         }
     }
 
@@ -117,9 +180,15 @@ std::vector<Order> OrderBook::bids() const {
 std::vector<Order> OrderBook::asks() const {
     std::vector<Order> result;
 
-    for (const auto& [price, queue] : asks_) {
-        for (const auto& order : queue) {
-            result.push_back(order);
+    for (const auto& [price, level] : asks_) {
+        Index index = level.head;
+
+        while (index != NIL) {
+            result.push_back(
+                nodes_[index].order
+            );
+
+            index = nodes_[index].next;
         }
     }
 
