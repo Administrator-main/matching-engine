@@ -7,12 +7,40 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_executable(matchcore src/main.cpp)
-
-target_include_directories(matchcore PRIVATE include)
-
-target_compile_options(matchcore PRIVATE
+add_compile_options(
     -Wall
     -Wextra
     -Wpedantic
+)
+
+add_library(matchcore_engine
+    src/order_book.cpp
+)
+
+target_include_directories(
+    matchcore_engine PUBLIC include
+)
+
+add_executable(matchcore
+    src/main.cpp
+)
+
+target_link_libraries(
+    matchcore PRIVATE matchcore_engine
+)
+
+add_executable(container_demo
+    src/container_demo.cpp
+)
+
+target_link_libraries(
+    container_demo PRIVATE matchcore_engine
+)
+
+add_executable(order_book_demo
+    src/order_book_demo.cpp
+)
+
+target_link_libraries(
+    order_book_demo PRIVATE matchcore_engine
 )
