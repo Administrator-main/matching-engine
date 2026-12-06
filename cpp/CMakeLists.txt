@@ -53,3 +53,18 @@ add_executable(matching_demo
 target_link_libraries(
     matching_demo PRIVATE matchcore_engine
 )
+
+enable_testing()
+
+add_executable(test_matching_engine
+    tests/test_matching_engine.cpp
+)
+
+target_link_libraries(
+    test_matching_engine PRIVATE matchcore_engine
+)
+
+add_test(
+    NAME matching_engine_tests
+    COMMAND test_matching_engine
+)
