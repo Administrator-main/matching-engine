@@ -75,3 +75,10 @@ add_executable(benchmark_cpp
 target_link_libraries(
     benchmark_cpp PRIVATE matchcore_engine
 )
+add_executable(profile_cpp
+    src/profile.cpp
+)
+
+target_link_libraries(
+    profile_cpp PRIVATE matchcore_engine
+)

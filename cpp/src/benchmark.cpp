@@ -56,7 +56,17 @@ std::vector<Order> load_orders(
     return orders;
 }
 
-int main() {
+int main(int argc, char* argv[]) {
+    const std::string mode =
+        argc > 1 ? argv[1] : "baseline";
+
+    if (mode != "baseline" && mode != "reserve" && mode != "active") {
+        std::cerr << "Invalid benchmark mode\n";
+        return 1;
+    }
+
+    std::cout << "Mode: " << mode << '\n';
+
     const auto orders = load_orders(
         "datasets/orders.csv"
     );
@@ -71,8 +81,15 @@ int main() {
     latencies.reserve(orders.size());
 
     const auto start_total = Clock::now();
-    
-    engine.reserve_trades(orders.size());
+
+    if (mode == "active") {
+        engine.reserve_active_orders(250000);
+    }
+
+
+    if (mode == "reserve") {
+        engine.reserve_trades(orders.size());
+    }
 
     for (const auto& order : orders) {
         const auto start = Clock::now();
@@ -188,4 +205,3 @@ int main() {
 
     return 0;
 }
-

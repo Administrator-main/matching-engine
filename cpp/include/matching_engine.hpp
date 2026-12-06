@@ -1,6 +1,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <vector>
 #include <unordered_set>
 
@@ -17,6 +18,19 @@ private:
     std::unordered_set<std::uint64_t> order_ids_;
 
 public:
+    void reserve_active_orders(std::size_t capacity) {
+        book_.reserve_active_orders(capacity);
+    }
+
+
+    void reserve_trades(std::size_t capacity) {
+        trades_.reserve(capacity);
+    }
+
+    void reserve_order_ids(std::size_t capacity) {
+        order_ids_.reserve(capacity);
+    }
+
     void submit_order(Order order);
 
     bool cancel_order(std::uint64_t order_id);

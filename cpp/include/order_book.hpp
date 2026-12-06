@@ -1,5 +1,6 @@
 
 #pragma once
+#include <cstddef>
 
 #include <map>
 #include <list>
@@ -39,6 +40,11 @@ private:
     > active_orders_;
 
 public:
+    void reserve_active_orders(std::size_t capacity) {
+        active_orders_.reserve(capacity);
+    }
+
+
     OrderBook() = default;
 
     OrderBook(const OrderBook&) = delete;
