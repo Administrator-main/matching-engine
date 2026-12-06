@@ -6,3 +6,6 @@ __pycache__/
 .env
 # Profiling output
 *.prof
+
+# C++ build output
+cpp/build/
