@@ -1,5 +1,6 @@
 
 #pragma once
+#include <memory_resource>
 
 #include <cstddef>
 #include <vector>
@@ -18,6 +19,13 @@ private:
     std::unordered_set<std::uint64_t> order_ids_;
 
 public:
+    explicit MatchingEngine(
+        std::pmr::memory_resource* resource =
+            std::pmr::get_default_resource()
+    )
+        : book_(resource) {}
+
+
     void reserve_active_orders(std::size_t capacity) {
         book_.reserve_active_orders(capacity);
     }

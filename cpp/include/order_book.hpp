@@ -1,5 +1,6 @@
 
 #pragma once
+#include <memory_resource>
 #include <cstddef>
 
 #include <map>
@@ -12,15 +13,15 @@
 
 class OrderBook {
 private:
-    using OrderQueue = std::list<Order>;
+    using OrderQueue = std::pmr::list<Order>;
 
-    using BidLevels = std::map<
+    using BidLevels = std::pmr::map<
         std::int64_t,
         OrderQueue,
         std::greater<std::int64_t>
     >;
 
-    using AskLevels = std::map<
+    using AskLevels = std::pmr::map<
         std::int64_t,
         OrderQueue
     >;
@@ -34,7 +35,7 @@ private:
     BidLevels bids_;
     AskLevels asks_;
 
-    std::unordered_map<
+    std::pmr::unordered_map<
         std::uint64_t,
         OrderLocation
     > active_orders_;
@@ -45,7 +46,13 @@ public:
     }
 
 
-    OrderBook() = default;
+    explicit OrderBook(
+        std::pmr::memory_resource* resource =
+            std::pmr::get_default_resource()
+    )
+        : bids_(resource),
+          asks_(resource),
+          active_orders_(resource) {}
 
     OrderBook(const OrderBook&) = delete;
     OrderBook& operator=(const OrderBook&) = delete;

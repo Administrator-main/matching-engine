@@ -1,3 +1,4 @@
+#include <memory_resource>
 
 #include <iostream>
 #include <fstream>
@@ -60,7 +61,7 @@ int main(int argc, char* argv[]) {
     const std::string mode =
         argc > 1 ? argv[1] : "baseline";
 
-    if (mode != "baseline" && mode != "reserve" && mode != "active") {
+    if (mode != "baseline" && mode != "pool" && mode != "reserve" && mode != "active") {
         std::cerr << "Invalid benchmark mode\n";
         return 1;
     }
@@ -75,7 +76,13 @@ int main(int argc, char* argv[]) {
         throw std::runtime_error("Empty dataset");
     }
 
-    MatchingEngine engine;
+    std::pmr::unsynchronized_pool_resource pool;
+
+    MatchingEngine engine(
+        mode == "pool"
+            ? static_cast<std::pmr::memory_resource*>(&pool)
+            : std::pmr::get_default_resource()
+    );
 
     std::vector<double> latencies;
     latencies.reserve(orders.size());
