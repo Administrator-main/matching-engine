@@ -15,3 +15,7 @@ cpp/build-sanitize/
 
 # Generated benchmark datasets
 /datasets/
+
+# Profiling outputs
+/cpp/build-profile/
+/profiles/
