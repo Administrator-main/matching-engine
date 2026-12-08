@@ -94,3 +94,12 @@ add_test(
     NAME index_storage_tests
     COMMAND test_index_storage
 )
+
+
+add_executable(benchmark_mixed_cpp
+    src/benchmark_mixed.cpp
+)
+
+target_link_libraries(
+    benchmark_mixed_cpp PRIVATE matchcore_engine
+)
