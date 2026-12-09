@@ -6,3 +6,16 @@ __pycache__/
 .env
 # Profiling output
 *.prof
+
+# C++ build output
+cpp/build/
+
+# Sanitizer build output
+cpp/build-sanitize/
+
+# Generated benchmark datasets
+/datasets/
+
+# Profiling outputs
+/cpp/build-profile/
+/profiles/
